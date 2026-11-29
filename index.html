@@ -869,10 +869,10 @@ function squeeze(dt){
 function relief(){
   var tot=0,i,b;
   if(!sunum){
-    lives--;danger=-3;var lim=lives>=2?4:6;
+    lives--;danger=-3;var lim=lives>=2?5:7;
     for(i=0;i<bodies.length;i++){b=bodies[i];if(!b.dead&&b.l<=lim){b.dead=true;tot+=15+10*b.l;pBurst(b)}}
     bodies=bodies.filter(function(q){return !q.dead});
-    banner2('1 CAN GİTTİ!','#ff6b6b',(lives>0?lives+' can kaldı · ':'')+(lim===4?'Venüs ve öncesi patladı':'Neptün ve öncesi patladı'),2.2);shk=1;flashC='255,60,60';flashT=.45;
+    banner2('1 CAN GİTTİ!','#ff6b6b',(lives>0?lives+' can kaldı · ':'')+(lim===5?'Dünya ve öncesi patladı':'Uranüs ve öncesi patladı'),2.2);shk=1;flashC='255,60,60';flashT=.45;
     if(tot)addScore(tot);
     if(lives<=0){lives=0;gameOver();return}
     sfxBoom();sfxLife();return;
