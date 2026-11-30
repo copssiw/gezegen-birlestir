@@ -344,7 +344,7 @@ var P=[
 var RS=1.5625;P.forEach(function(p){p.r=p.r*RS});
 P[7].h=.80;P[8].h=.65;P[13].h=.95;P[14].h=.95;
 [92,98,104,110,116].forEach(function(v,i){P[11+i].r=v});
-P.forEach(function(p){p.r0=p.r});var SHR=.85;
+P.forEach(function(p){p.r0=p.r});var SHR=.85,SHR2=.72;function scaleFor(m){return m>=12?SHR2:m>=10?SHR:1}
 function setScale(k){P.forEach(function(p){p.r=p.r0*k});bodies.forEach(function(b){b.r=P[b.l].r*b.h;b.im=1/(b.r*b.r)})}
 var NL=P.length;
 
@@ -532,6 +532,8 @@ function updWho(){
 var toastT=0,playT=0,lscore=0;
 
 function pick(){var r=rng();
+  if(mode!=='daily'&&maxL>=14)return r<.2?2:r<.4?3:r<.58?4:r<.74?5:r<.86?6:r<.94?7:8;
+  if(mode!=='daily'&&maxL>=12)return r<.24?1:r<.46?2:r<.66?3:r<.81?4:r<.92?5:6;
   if(mode!=='daily'&&maxL>=11)return r<.24?0:r<.44?1:r<.62?2:r<.77?3:r<.88?4:r<.96?5:6;
   if(mode!=='daily'&&maxL>=10)return r<.26?0:r<.48?1:r<.67?2:r<.82?3:r<.92?4:5;
   if(mode!=='daily'&&maxL>=9)return r<.3?0:r<.55?1:r<.75?2:r<.9?3:4;
@@ -650,7 +652,7 @@ function doMerge(a,c){
   ring(mx,my,b.r*(1.1+.06*Math.min(combo,6)),ccol(combo));
   comboFx(mx,my-b.r*.4-34,combo,false);
   burst(mx,my,'#bcd0ff',10+nl*2,120+nl*12);sfxMerge(nl,combo);
-  if(nl>maxL){maxL=nl;if(nl>=10)setScale(SHR);onReach(nl,mx,my-b.r*.4-24)}
+  if(nl>maxL){maxL=nl;if(nl>=10)setScale(scaleFor(nl));onReach(nl,mx,my-b.r*.4-24)}
 }
 function physics(dt){
   var n=3,h=dt/n,i,j,k;
@@ -716,7 +718,7 @@ function histSave(res,fs){
   if(sunum)return;
   try{
     var a=histGet();
-    a.unshift({t:Date.now(),d:Math.floor(playT),s:Math.floor(fs),m:maxL,r:res,k:(maxL>=10?SHR:1),b:bodies.map(function(o){return[Math.round(o.x),Math.round(o.y),o.l]})});
+    a.unshift({t:Date.now(),d:Math.floor(playT),s:Math.floor(fs),m:maxL,r:res,k:scaleFor(maxL),b:bodies.map(function(o){return[Math.round(o.x),Math.round(o.y),o.l]})});
     a=a.slice(0,40);lsSet(HK,JSON.stringify(a));
   }catch(e){}
 }
@@ -1284,7 +1286,7 @@ function saveBoard(force){
 }
 function loadGame(g){
   try{
-    setScale((+g.ml||0)>=10?SHR:1);
+    setScale(scaleFor(+g.ml||0));
     var bs=(Array.isArray(g.b)?g.b:[]).slice(0,150).filter(function(o){return o&&typeof o.x==='number'&&typeof o.y==='number'&&isFinite(o.x)&&isFinite(o.y)&&o.l>=0&&o.l<NL&&o.l===Math.floor(o.l)});
     var nb=bs.map(function(o){var q=mk(clamp(o.x,L+P[o.l].r,R-P[o.l].r),clamp(o.y,0,FLOOR-P[o.l].r),o.l);q.vx=clamp(+o.vx||0,-900,900);q.vy=clamp(+o.vy||0,-900,900);q.a=+o.a||0;q.age=1;q.touched=!!o.t;return q});
     mode='normal';rng=Math.random;
