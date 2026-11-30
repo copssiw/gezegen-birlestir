@@ -532,7 +532,7 @@ function updWho(){
 var toastT=0,playT=0,lscore=0;
 
 function pick(){var r=rng();
-  if(sunum){var lo=Math.max(0,maxL-4),hi=Math.min(Math.max(3,maxL-1),10);return lo+Math.floor(Math.random()*(hi-lo+1))}
+  if(mode!=='daily'&&maxL>=11)return r<.24?0:r<.44?1:r<.62?2:r<.77?3:r<.88?4:r<.96?5:6;
   if(mode!=='daily'&&maxL>=10)return r<.26?0:r<.48?1:r<.67?2:r<.82?3:r<.92?4:5;
   if(mode!=='daily'&&maxL>=9)return r<.3?0:r<.55?1:r<.75?2:r<.9?3:4;
   return r<.4?0:r<.7?1:r<.9?2:3}
