@@ -1221,7 +1221,7 @@ function loadProf(){
   if(!o||typeof o.n!=='string')return null;
   var n=o.n.replace(/\s+/g,' ').trim().slice(0,14);if(n.length<1)return null;
   if(typeof o.tk!=='string'||o.tk.length<16)return null;
-  return {n:n,tk:o.tk,pr:!!o.pr,s:isFinite(+o.s)?Math.max(0,Math.floor(+o.s)):0,d:(isFinite(+o.d)&&+o.d>0)?+o.d:Date.now(),g:(o.g&&typeof o.g==='object'&&Array.isArray(o.g.b)&&o.g.v===2)?o.g:null};
+  return {n:n,tk:o.tk,pr:!!o.pr,s:isFinite(+o.s)?Math.max(0,Math.floor(+o.s)):0,d:(isFinite(+o.d)&&+o.d>0)?+o.d:Date.now(),g:(o.g&&typeof o.g==='object'&&Array.isArray(o.g.b)&&o.g.v===2)?o.g:null,gt:isFinite(+o.gt)?+o.gt:null};
 }
 var me=loadProf(),boardDirty=false,lastSave=0,sessName=me?me.n:'';
 /* ---------- Ortak tablo (sunucu) ---------- */
@@ -1262,6 +1262,7 @@ function syncNow(urgent){
   }
   var path=me.s>sentS?'/score':'/me',body={name:me.n,token:me.tk};
   if(path==='/score')body.score=me.s;
+  body.since=(me.gt==null)?4e15:me.gt;
   api(path,body,function(err,j,st){
     syncBusy=false;
     if(err||st>=500){apiOK=false;return}
@@ -1269,11 +1270,24 @@ function syncNow(urgent){
     if(st===401){serverLost();return}
     if(j&&j.gift)giftIn(j.gift);
     if(j&&j.hp===false){needPass=true;checkPass()}
+    if(j&&typeof j.gt==='number'){if(me.gt==null)me.gt=j.gt;else if(j.game)pullGame(j)}
     if(j&&typeof j.best==='number'){sentS=j.best;if(j.best>me.s){me.s=j.best;boardDirty=true}}
     if(j&&typeof j.rank==='number')myRank=j.rank;
     pushGame(urgent);
     pushStats(urgent);
   },urgent);
+}
+/* Başka cihazda oynanan ilerlemeyi bu cihaza al */
+function pullGame(j){
+  if(!me||state==='play'||state==='quiz'||state==='info'||rvAct||sunum||gBusy)return;
+  var g=j.game;if(!g||typeof g!=='object'||!Array.isArray(g.b)||g.v!==2)return;
+  var mv=!$('menu').hidden;me.gt=j.gt;stReset();var hb=false;
+  if(g.b.length){me.g=g;if(loadGame(me.g)){state='paused';hb=true}else me.g=null}
+  else{me.g=null;bodies=[];state='menu'}
+  applyAcc(g,hb);if(me.g)delete me.g.x;
+  try{sentG=accPayload().js}catch(e){sentG=''}
+  saveBoard(true);
+  if(mv)openMenu();
 }
 /* Oyun kaydını sunucuya yedekle (hesap koduyla girince kalınan yerden devam için) */
 var MAXC=54000;
@@ -1305,7 +1319,7 @@ function pushGame(urgent){
   gBusy=true;sentGAt=Date.now();
   api('/save',{name:me.n,token:me.tk,game:pl.o},function(err,j,st){
     gBusy=false;
-    if(!err&&j&&j.ok)sentG=js;
+    if(!err&&j&&j.ok){sentG=js;if(typeof j.gt==='number')me.gt=j.gt}
   },urgent);
 }
 /* Hesaba kayıtlı her şeyi (oyun, rekor, geçmiş, ayarlar) bu cihaza yükle */
@@ -1439,7 +1453,7 @@ function nameFail(j,login){
 function enterAcc(j,tk,fresh){
   try{localStorage.removeItem('gz_pend')}catch(x){}
   stReset();
-  me={n:j.name,tk:tk,pr:false,s:(!fresh&&isFinite(+j.best))?Math.max(0,Math.floor(+j.best)):0,d:Date.now(),g:null};sessName=me.n;sentS=me.s;apiOK=true;sentG='';needPass=false;
+  me={gt:fresh?0:(+j.gt||0),n:j.name,tk:tk,pr:false,s:(!fresh&&isFinite(+j.best))?Math.max(0,Math.floor(+j.best)):0,d:Date.now(),g:null};sessName=me.n;sentS=me.s;apiOK=true;sentG='';needPass=false;
   if(!fresh&&j.game&&typeof j.game==='object'&&Array.isArray(j.game.b)&&j.game.v===2){
     var gx=j.game,hb=false;sentG='';
     if(gx.b.length){me.g=gx;if(loadGame(me.g)){state='paused';hb=true}else me.g=null}
@@ -1562,7 +1576,7 @@ function buildBoard(){
     list.appendChild(tn);
   },false,adminKey?{'x-admin-key':adminKey}:null);
 }
-document.addEventListener('visibilitychange',function(){if(document.hidden){saveBoard();lastSyncAt=0;syncNow(true)}});
+document.addEventListener('visibilitychange',function(){if(document.hidden){saveBoard();lastSyncAt=0;syncNow(true)}else if(Date.now()-lastSyncAt>15000){lastSyncAt=0;syncNow()}});
 window.addEventListener('pagehide',function(){saveBoard();syncNow(true)});
 window.addEventListener('online',function(){lastSyncAt=0;syncNow()});
 window.addEventListener('offline',function(){apiOK=false});
