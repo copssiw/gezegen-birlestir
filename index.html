@@ -83,13 +83,14 @@ h2{margin:6px 0;font-size:24px}
 .row.me{border:1px solid #ffd27a}
 #nameScr{background:#05060f;z-index:9}
 #acct{z-index:8}
-#codeIn{font-size:15px;font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
-#acCode{white-space:pre-line;font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:1.5px;color:#ffd27a;background:rgba(40,50,100,.5);border-radius:12px;padding:14px 16px;word-break:break-all;text-align:center;max-width:320px;user-select:all;-webkit-user-select:all}
 .lnk{background:none;border:none;color:#9fb4ff;text-decoration:underline;font-size:14px;padding:6px}
-#nameIn,#admIn,#codeIn{width:86vw;max-width:300px;padding:13px;font-size:18px;text-align:center;border-radius:12px;border:1px solid rgba(160,180,255,.5);background:#0d1230;color:#fff;-webkit-user-select:text;user-select:text;outline:none}
+#nameIn,#admIn,#pwIn,#pwIn2,#npIn1,#npIn2{width:86vw;max-width:300px;padding:13px;font-size:18px;text-align:center;border-radius:12px;border:1px solid rgba(160,180,255,.5);background:#0d1230;color:#fff;-webkit-user-select:text;user-select:text;outline:none}
 #nameErr,#admErr,#rstErr{color:#ff8a8a;min-height:18px;font-size:13px;max-width:300px}
 .rst{position:absolute;top:10px;right:10px;width:auto;max-width:none;padding:6px 10px;font-size:12px;border-radius:10px;border:1px solid rgba(160,180,255,.3);background:rgba(40,50,100,.35);color:#e8ecff;opacity:.75}
-#confirmScr,#admScr,#admPanel{background:rgba(5,6,15,.97);z-index:10}
+#confirmScr,#admScr,#admPanel,#passScr{background:rgba(5,6,15,.97);z-index:10}
+#passScr{z-index:12}
+.nmc{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+#nameErr,#npErr{color:#ff8a8a;font-size:14px;min-height:18px}
 .adm{position:absolute;top:10px;left:10px;width:auto;max-width:none;padding:6px 10px;font-size:11px;border-radius:10px;border:1px solid rgba(160,180,255,.2);background:rgba(40,50,100,.2);color:#e8ecff;opacity:.3}
 .del{width:auto;max-width:none;padding:6px 10px;font-size:12px;margin-left:8px;flex:none;border-radius:10px;background:#a32d2d;border:1px solid #e06a6a;color:#fff}
 .btn.danger{background:#a32d2d;border-color:#e06a6a}
@@ -202,12 +203,22 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
 
 <div id="set" class="screen" hidden>
   <h2>Ayarlar</h2>
+  <div class="tiny" style="margin:2px 0 -4px">OYUN</div>
   <button class="btn" id="bSnd">Ses: Açık</button>
   <button class="btn" id="bEdu">Eğitim Modu: Açık</button>
-  <button class="btn" id="bCode">Hesap Kodu</button>
   <button class="btn" id="bHow">Nasıl Oynanır?</button>
+  <div class="tiny" style="margin:6px 0 -4px">HESAP</div>
+  <button class="btn" id="bAcs">Hesap Ayarları</button>
+  <div class="tiny" style="margin:6px 0 -4px">DİĞER</div>
   <button class="btn" id="bSrc">Kaynaklar &amp; Gizlilik</button>
   <button class="btn pri" id="setBack">Geri</button>
+</div>
+
+<div id="acs" class="screen" hidden>
+  <h2>Hesap Ayarları</h2>
+  <div class="sub" id="acsWho"></div>
+  <button class="btn" id="bPass">Şifreni Değiştir</button>
+  <button class="btn pri" id="acsBack">Geri</button>
 </div>
 
 <div id="tut" class="screen" hidden>
@@ -281,6 +292,9 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
   <div id="rstErr"></div>
   <button class="btn" id="rstNo">Vazgeç</button>
   <div class="tiny">"Adımı değiştir" seçersen eski adın serbest kalır ve yeni bir ad seçersin. İnternet gerekir.</div>
+  <div style="width:80%;max-width:260px;height:1px;background:rgba(160,180,255,.25);margin:6px 0"></div>
+  <button class="btn" id="rstOut">Çıkış yap</button>
+  <div class="tiny" style="margin-top:0">Hesabın silinmez. Yalnızca bu cihazdan çıkarsın; adın ve şifrenle tekrar girince puanın, rozetlerin ve oyundaki gezegenlerin geri gelir.</div>
 </div>
 
 <div id="admScr" class="screen" hidden>
@@ -294,7 +308,8 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
 <div id="admPanel" class="screen" hidden>
   <h2>Yönetici paneli</h2>
   <div class="sub" id="admMsg"></div>
-  <button class="btn pri" id="admList">Tabloyu aç (hesap kodu / ad silme)</button>
+  <button class="btn pri" id="admList">Tabloyu aç (şifre / ad silme)</button>
+  <button class="btn" id="admPurge">10.000 puan altı hesapları sil</button>
   <button class="btn danger" id="admClear">Tüm tabloyu sil</button>
   <button class="btn" id="admOut">Çıkış</button>
   <div class="tiny">Tüm tabloyu silersen herkes yeni ad seçmek zorunda kalır.</div>
@@ -309,13 +324,33 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
 
 <div id="nameScr" class="screen" hidden>
   <div class="logo" style="font-size:32px">KİMSİN?</div>
-  <div class="sub">Bir takma ad seç.<br>Bu adı sonradan değiştiremezsin.</div>
-  <input id="nameIn" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Takma adın">
-  <input id="codeIn" maxlength="48" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hesap kodun" hidden>
-  <div id="nameErr"></div>
-  <div class="tiny" style="margin-top:0">Lütfen saygılı bir ad seç. Başkalarını rahatsız eden ya da kırıcı adlar yazma. Ad seçmek için internet gerekir.</div>
-  <button class="btn pri" id="nameOk">Tamam</button>
-  <button class="lnk" id="codeToggle">Daha önce oynadım, hesap koduyla geri yükle</button>
+  <div class="nmc" id="nmChoose">
+    <div class="sub">Hesabınla giriş yap ya da yeni hesap aç.</div>
+    <div id="nameErr0" class="tiny" style="color:#ff8a8a;margin:0"></div>
+    <button class="btn pri" id="goLogin">Giriş yap</button>
+    <button class="btn" id="goReg">Kayıt ol</button>
+  </div>
+  <div class="nmc" id="nmForm" hidden>
+    <div class="sub" id="nmSub"></div>
+    <input id="nameIn" maxlength="14" autocomplete="username" autocapitalize="words" placeholder="Takma adın">
+    <input id="pwIn" type="password" maxlength="32" autocomplete="current-password" placeholder="Şifre">
+    <input id="pwIn2" type="password" maxlength="32" autocomplete="new-password" placeholder="Şifre (tekrar)">
+    <div id="nameErr"></div>
+    <div class="tiny" id="nmTiny" style="margin-top:0"></div>
+    <button class="btn pri" id="nameOk">Tamam</button>
+    <button class="lnk" id="nmBack">Geri</button>
+  </div>
+</div>
+
+<div id="passScr" class="screen" hidden>
+  <h2 id="npTitle">Şifre belirle</h2>
+  <div class="sub" id="npSub" style="max-width:310px;line-height:1.5"></div>
+  <input id="npIn1" type="password" maxlength="32" autocomplete="new-password" placeholder="Yeni şifre">
+  <input id="npIn2" type="password" maxlength="32" autocomplete="new-password" placeholder="Şifre (tekrar)">
+  <div id="npErr"></div>
+  <div class="tiny" style="margin-top:0">En az 4 karakter. Başka yerlerde kullandığın şifreyi yazma.</div>
+  <button class="btn pri" id="npOk">Kaydet</button>
+  <button class="btn" id="npNo" hidden>Vazgeç</button>
 </div>
 
 <div id="det" class="screen" hidden>
@@ -327,14 +362,7 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
   <h2>Profil</h2>
   <div class="dcard" id="myDet" style="margin:0"></div>
   </div>
-  <div id="acC" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px">
-  <h2 style="font-size:22px;margin:10px 0 0">Hesap Kodu</h2>
-  <div class="sub" id="acName"></div>
-  <div id="acCode"></div>
-  <div class="tiny" style="margin-top:0;max-width:320px">Bu kodu bir yere not al ya da kopyala. Telefon değişir, uygulama silinir ya da veriler temizlenirse, ad ekranında "hesap koduyla geri yükle"ye basıp adını ve kodunu yazarak puanına geri dönebilirsin. Kodu kimseyle paylaşma, kodu bilen senin adınla oynayabilir.</div>
-  <button class="btn pri" id="acCopy">Kopyala</button>
-  </div>
-  <button class="btn" id="acBack">Geri</button>
+    <button class="btn" id="acBack">Geri</button>
 </div>
 
 <div id="pinfo" class="screen" hidden>
@@ -603,7 +631,7 @@ function newGame(m){
   cur=pick();nxt=pick();lastDrop=t;aimX=200;state='play';botT=1;eduT=0;eduNext=nextQTime();playT=0;lscore=0;
   hideAll();
 }
-function hideAll(){$('set').hidden=true;$('acct').hidden=true;$('tut').hidden=true;$('src').hidden=true;$('hist').hidden=true;$('hview').hidden=true;$('win').hidden=true;$('creator').hidden=true;$('pinfo').hidden=true;$('admScr').hidden=true;$('admPanel').hidden=true;$('menu').hidden=true;$('cards').hidden=true;$('over').hidden=true;$('quiz').hidden=true;$('board').hidden=true}
+function hideAll(){$('set').hidden=true;$('acs').hidden=true;$('acct').hidden=true;$('tut').hidden=true;$('src').hidden=true;$('hist').hidden=true;$('hview').hidden=true;$('win').hidden=true;$('creator').hidden=true;$('pinfo').hidden=true;$('admScr').hidden=true;$('admPanel').hidden=true;$('menu').hidden=true;$('cards').hidden=true;$('over').hidden=true;$('quiz').hidden=true;$('board').hidden=true}
 
 /* ---------- Ses (Web Audio, dosyasız) ---------- */
 var AC=null,mg,sg,mu,arpBus,delay,musicOn=false,nextT=0,beat=0;
@@ -1240,6 +1268,7 @@ function syncNow(urgent){
     apiOK=true;
     if(st===401){serverLost();return}
     if(j&&j.gift)giftIn(j.gift);
+    if(j&&j.hp===false){needPass=true;checkPass()}
     if(j&&typeof j.best==='number'){sentS=j.best;if(j.best>me.s){me.s=j.best;boardDirty=true}}
     if(j&&typeof j.rank==='number')myRank=j.rank;
     pushGame(urgent);
@@ -1314,7 +1343,7 @@ function applyAcc(g,hasBoard){
 function serverLost(){
   try{localStorage.removeItem('gz_prof')}catch(e){}
   me=null;sessName='';sentS=0;sentG='?';bodies=[];state='menu';hideAll();$('toast').hidden=true;
-  showName('Hesap bilgin geçersiz (ad silinmiş ya da kod değişmiş). Yeni ad seç ya da hesap koduyla geri yükle.');
+  showName('Hesap bilgin geçersiz (hesap silinmiş olabilir). Giriş yap ya da kayıt ol.');
 }
 function genTok(){
   var a='',i;
@@ -1384,41 +1413,96 @@ function addScore(d){
   if(canCount())lscore=Math.max(0,lscore+d);
   if(me&&lscore>me.s){me.s=lscore;boardDirty=true}
 }
-function showName(msg){$('codeIn').hidden=true;$('codeIn').value='';$('codeToggle').textContent='Daha önce oynadım, hesap koduyla geri yükle';$('nameErr').textContent=msg||'';$('nameIn').value='';$('nameScr').hidden=false;setTimeout(function(){try{$('nameIn').focus()}catch(e){}},200)}
-function acceptName(){
-  if(regBusy)return;
-  var v=$('nameIn').value.replace(/\s+/g,' ').trim(),err=$('nameErr'),ok=$('nameOk');
-  if(v.length<2){err.textContent='En az 2 harf yaz.';return}
-  if(typeof navigator!=='undefined'&&navigator.onLine===false){err.textContent='Sunucuya bağlanılamadı. İnternete bağlanıp tekrar dene.';return}
-  var pend=null;try{pend=JSON.parse(lsGet('gz_pend')||'null')}catch(e){pend=null}
-  var useCode=!$('codeIn').hidden,tk;
-  if(useCode){
-    tk=$('codeIn').value.toLowerCase().replace(/[^0-9a-f]/g,'');
-    if(tk.length<32||tk.length>64){err.textContent='Hesap kodu 32 harf/rakamdan oluşur. Tam olarak yaz.';return}
-  }else{
-    tk=(pend&&pend.k===nk(v)&&typeof pend.t==='string'&&pend.t.length>=32)?pend.t:genTok();
-    lsSet('gz_pend',JSON.stringify({k:nk(v),t:tk}));
+var nmMode=0;
+function nmShow(m){
+  nmMode=m;$('nmChoose').hidden=(m!==0);$('nmForm').hidden=(m===0);
+  $('nameErr').textContent='';$('pwIn').value='';$('pwIn2').value='';
+  $('pwIn2').hidden=(m!==2);
+  $('pwIn').autocomplete=(m===2)?'new-password':'current-password';
+  if(m===1){$('nmSub').textContent='Adını ve şifreni yaz.';$('nmTiny').textContent='Puanın, rozetlerin ve oyundaki gezegenlerin geri gelir.'}
+  if(m===2){$('nmSub').textContent='Bir takma ad ve şifre seç.\nAdı sonradan değiştiremezsin.';$('nmSub').style.whiteSpace='pre-line';$('nmTiny').textContent='Şifreyi unutma, başka cihazda girerken lazım. Başka yerlerde kullandığın şifreyi yazma. Lütfen saygılı bir ad seç. Giriş için internet gerekir.'}
+  if(m){setTimeout(function(){try{$('nameIn').focus()}catch(e){}},200)}
+}
+function showName(msg){
+  hidePass();$('nameIn').value='';nmShow(0);$('nameErr0').textContent=msg||'';$('nameScr').hidden=false;
+}
+function nameFail(j,login){
+  var m={taken:'Bu ad alınmış. Başka bir ad seç.',bad:'Bu ad uygun değil. Başka bir ad seç.',chars:'Sadece harf, rakam, boşluk, nokta, tire ve alt çizgi kullan (en fazla 14 karakter).',short:'En az 2 harf yaz.',pass:'Şifre en az 4 karakter olmalı.'};
+  if(login){
+    if(j.err==='wrong')return 'Ad ya da şifre yanlış.';
+    if(j.err==='nopass')return 'Bu hesaba henüz şifre konmamış. Hesabı açtığın eski cihazda oyunu açıp şifre belirle.';
+    if(j.err==='wait')return 'Çok fazla yanlış deneme. Birkaç dakika sonra tekrar dene.';
+    return 'Bir sorun oldu. Tekrar dene.';
   }
+  return m[j.err]||'Bir sorun oldu. Tekrar dene.';
+}
+function enterAcc(j,tk,fresh){
+  try{localStorage.removeItem('gz_pend')}catch(x){}
+  stReset();
+  me={n:j.name,tk:tk,pr:false,s:(!fresh&&isFinite(+j.best))?Math.max(0,Math.floor(+j.best)):0,d:Date.now(),g:null};sessName=me.n;sentS=me.s;apiOK=true;sentG='';needPass=false;
+  if(!fresh&&j.game&&typeof j.game==='object'&&Array.isArray(j.game.b)&&j.game.v===2){
+    var gx=j.game,hb=false;sentG='';
+    if(gx.b.length){me.g=gx;if(loadGame(me.g)){state='paused';hb=true}else me.g=null}
+    applyAcc(gx,hb);
+    if(me.g)delete me.g.x;
+  }
+  saveBoard(true);$('nameScr').hidden=true;$('nameErr').textContent='';openMenu();
+}
+function acceptName(){
+  if(regBusy||!nmMode)return;
+  var v=$('nameIn').value.replace(/\s+/g,' ').trim(),err=$('nameErr'),ok=$('nameOk'),pw=$('pwIn').value,login=(nmMode===1);
+  if(v.length<2){err.textContent='En az 2 harf yaz.';return}
+  if(!login&&pw.length<4){err.textContent='Şifre en az 4 karakter olmalı.';return}
+  if(login&&!pw){err.textContent='Şifreni yaz.';return}
+  if(!login&&pw!==$('pwIn2').value){err.textContent='İki şifre aynı değil. Tekrar yaz.';return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){err.textContent='Sunucuya bağlanılamadı. İnternete bağlanıp tekrar dene.';return}
   regBusy=true;ok.disabled=true;ok.textContent='Kontrol ediliyor…';err.textContent='';
-  api('/register',{name:v,token:tk},function(e,j,st){
-    regBusy=false;ok.disabled=false;ok.textContent='Tamam';
+  function done(){regBusy=false;ok.disabled=false;ok.textContent='Tamam'}
+  if(login){
+    api('/login',{name:v,pass:pw},function(e,j,st){
+      done();
+      if(e||st>=500||!j){err.textContent='Sunucuya bağlanılamadı. İnternete bağlanıp tekrar dene.';return}
+      if(j.ok&&j.name&&typeof j.token==='string'){enterAcc(j,j.token,false);return}
+      err.textContent=nameFail(j,true);
+    });
+    return;
+  }
+  var pend=null;try{pend=JSON.parse(lsGet('gz_pend')||'null')}catch(e){pend=null}
+  var tk=(pend&&pend.k===nk(v)&&typeof pend.t==='string'&&pend.t.length>=32)?pend.t:genTok();
+  lsSet('gz_pend',JSON.stringify({k:nk(v),t:tk}));
+  api('/register',{name:v,token:tk,pass:pw},function(e,j,st){
+    done();
     if(e||st>=500||!j){err.textContent='Sunucuya bağlanılamadı. İnternete bağlanıp tekrar dene.';return}
-    if(j.ok&&j.name){
-      try{localStorage.removeItem('gz_pend')}catch(x){}
-      stReset();
-      me={n:j.name,tk:tk,pr:false,s:(useCode&&isFinite(+j.best))?Math.max(0,Math.floor(+j.best)):0,d:Date.now(),g:null};sessName=me.n;sentS=me.s;apiOK=true;sentG='';
-      if(useCode&&j.game&&typeof j.game==='object'&&Array.isArray(j.game.b)&&j.game.v===2){
-        var gx=j.game,hb=false;sentG='';
-        if(gx.b.length){me.g=gx;if(loadGame(me.g)){state='paused';hb=true}else me.g=null}
-        applyAcc(gx,hb);
-        if(me.g)delete me.g.x;
-      }
-      saveBoard(true);$('nameScr').hidden=true;err.textContent='';openMenu();return;
-    }
-    var m={taken:'Bu ad alınmış. Başka bir ad seç.',bad:'Bu ad uygun değil. Başka bir ad seç.',chars:'Sadece harf, rakam, boşluk, nokta, tire ve alt çizgi kullan (en fazla 14 karakter).',short:'En az 2 harf yaz.'};
-    if(useCode&&j.err==='taken'){err.textContent='Ad ya da kod yanlış. Kontrol edip tekrar dene.';return}
+    if(j.ok&&j.name){enterAcc(j,tk,true);return}
     if(j.err==='taken'||j.err==='bad')try{localStorage.removeItem('gz_pend')}catch(x){}
-    err.textContent=m[j.err]||'Bir sorun oldu. Tekrar dene.';
+    err.textContent=nameFail(j,false);
+  });
+}
+/* Şifre belirleme / değiştirme ekranı */
+var needPass=false,passMode='';
+function showPass(mode){
+  passMode=mode;$('npIn1').value='';$('npIn2').value='';$('npErr').textContent='';
+  $('npTitle').textContent=mode==='force'?'Şifre belirle':'Şifreni değiştir';
+  $('npSub').textContent=mode==='force'?'Artık hesaplara şifreyle giriş yapılıyor. Hesabını başka cihazda da açabilmek için bir şifre belirle. Oyun aynen devam eder.':'Yeni şifreni iki kez yaz.';
+  $('npNo').hidden=(mode==='force');$('npOk').disabled=false;$('npOk').textContent='Kaydet';
+  $('set').hidden=true;$('acs').hidden=true;$('passScr').hidden=false;
+  setTimeout(function(){try{$('npIn1').focus()}catch(e){}},200);
+}
+function hidePass(){$('passScr').hidden=true}
+function checkPass(){if(needPass&&me&&$('passScr').hidden&&!$('menu').hidden&&$('nameScr').hidden)showPass('force')}
+function savePass(){
+  var a=$('npIn1').value,b=$('npIn2').value,er=$('npErr');
+  if(a.length<4){er.textContent='Şifre en az 4 karakter olmalı.';return}
+  if(a!==b){er.textContent='İki şifre aynı değil. Tekrar yaz.';return}
+  if(!me){hidePass();return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){er.textContent='İnternet gerekir.';return}
+  var bt=$('npOk');bt.disabled=true;bt.textContent='Kaydediliyor…';er.textContent='';
+  api('/setpass',{name:me.n,token:me.tk,pass:a},function(e,j,st){
+    bt.disabled=false;bt.textContent='Kaydet';
+    if(st===401){hidePass();serverLost();return}
+    if(e||st>=500||!j){er.textContent='Sunucuya bağlanılamadı. Tekrar dene.';return}
+    if(j.ok){needPass=false;var m=passMode;hidePass();if(m==='change'){$('acs').hidden=false;alert('Şifren değişti.')}return}
+    er.textContent=j.err==='pass'?'Şifre en az 4 karakter olmalı.':'Bir sorun oldu. Tekrar dene.';
   });
 }
 function initSession(){
@@ -1443,7 +1527,7 @@ function rowEl(rank,name,score,isMe,sub,onDel,onCode,streak,onDet,onGift,ft){
   var adm=!!(onCode||onDel),host=row;
   if(adm){row.style.flexWrap='wrap';mid.style.minWidth='90px';host=document.createElement('div');host.style.cssText='width:100%;display:flex;justify-content:flex-end;gap:6px';row.appendChild(host)}
   if(onDet){var tb=document.createElement('button');tb.className='dbtn';tb.textContent='Detaylar';tb.onclick=onDet;if(adm)tb.style.marginLeft='0';host.appendChild(tb)}
-  if(onCode){var cb=document.createElement('button');cb.className='del';cb.style.background='#2a6df4';cb.style.marginRight='0';if(adm)cb.style.marginLeft='0';cb.textContent='Kod';cb.onclick=onCode;host.appendChild(cb)}
+  if(onCode){var cb=document.createElement('button');cb.className='del';cb.style.background='#2a6df4';cb.style.marginRight='0';if(adm)cb.style.marginLeft='0';cb.textContent='Şifre';cb.onclick=onCode;host.appendChild(cb)}
   if(onGift){var gb=document.createElement('button');gb.className='del';gb.style.background='#1f9d55';gb.style.marginRight='0';if(adm)gb.style.marginLeft='0';gb.textContent='Hediye';gb.onclick=onGift;host.appendChild(gb)}
   if(onDel){var db=document.createElement('button');db.className='del';if(adm)db.style.marginLeft='0';db.textContent='Sil';db.onclick=onDel;host.appendChild(db)}
   return row;
@@ -1454,7 +1538,7 @@ function buildBoard(){
   var msg=document.createElement('div');msg.className='tiny';msg.style.maxWidth='none';msg.textContent='Tablo yükleniyor…';list.appendChild(msg);
   var req=(buildBoard.n=(buildBoard.n||0)+1);
   syncNow();
-  api('/top?n='+(adminKey?100:50),null,function(err,j,st){
+  api('/top?n='+(adminKey?300:50),null,function(err,j,st){
     if(req!==buildBoard.n||$('board').hidden)return;
     list.innerHTML='';
     var arr=null,note='';
@@ -1462,10 +1546,10 @@ function buildBoard(){
     else{apiOK=false;if(topCache){arr=topCache;note='Tablo yüklenemedi. Son görülen tablo gösteriliyor.'}else note='Tablo yüklenemedi. İnterneti kontrol edip tekrar dene.'}
     var act=(mode==='normal'&&!sunum&&(state==='paused'||state==='play'||state==='quiz'||state==='info'));
     var mk=me?nk(me.n):'',found=false;
-    if(arr)arr.slice(0,adminKey?100:50).forEach(function(e,i){
+    if(arr)arr.slice(0,adminKey?300:50).forEach(function(e,i){
       if(!e||typeof e.name!=='string')return;
       var isMe=nk(e.name)===mk;if(isMe)found=true;
-      list.appendChild(rowEl(i+1,e.name,e.score|0,isMe,isMe&&act?'şu an: '+score:'',adminKey?function(){admDelete(e.name)}:null,adminKey?function(){admCode(e.name)}:null,e.streak|0,function(){openDetail(e.name,isMe)},adminKey?function(){admGift(e.name)}:null,typeof e.ft==='string'?e.ft:''));
+      list.appendChild(rowEl(i+1,e.name,e.score|0,isMe,isMe&&act?'şu an: '+score:'',adminKey?function(){admDelete(e.name)}:null,adminKey?function(){admPass(e.name)}:null,e.streak|0,function(){openDetail(e.name,isMe)},adminKey?function(){admGift(e.name)}:null,typeof e.ft==='string'?e.ft:''));
     });
     if(me&&!found){
       var sep=document.createElement('div');sep.className='tiny';sep.style.maxWidth='none';sep.textContent=myRank>0?'Senin sıran: '+myRank:'';
@@ -1476,7 +1560,7 @@ function buildBoard(){
     var tn=document.createElement('div');tn.className='tiny';tn.style.maxWidth='none';
     tn.textContent=(note?note+' ':'')+'Puanlar sadece internet varken tabloya sayılır. İnternetsiz kazanılan puanlar kaydedilmez.'+(canCount()?'':' Şu an çevrimdışısın ya da sunucuya ulaşılamıyor.');
     list.appendChild(tn);
-  });
+  },false,adminKey?{'x-admin-key':adminKey}:null);
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden){saveBoard();lastSyncAt=0;syncNow(true)}});
 window.addEventListener('pagehide',function(){saveBoard();syncNow(true)});
@@ -1603,17 +1687,18 @@ function admCopy(txt){
   try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(function(){});return true}}catch(e){}
   try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);return ok}catch(e){return false}
 }
-function admCode(name,renew){
+function admPass(name){
   if(!adminKey)return;
-  api('/admin',{action:renew?'newcode':'code',name:name},function(err,j,st){
+  api('/admin',{action:'pass',name:name},function(err,j,st){
     if(st===401){adminKey=null;$('board').hidden=true;$('menu').hidden=false;return}
-    if(err||!j||!j.ok){alert('Kod alınamadı.');return}
-    if(!j.code){
-      if(confirm('"'+j.name+'" hesabının kodu henüz kayıtlı değil (oyuncu bir kez oynayınca otomatik kaydedilir).\n\nŞimdi yeni bir kod atansın mı? (Oyuncunun eski cihazındaki giriş geçersiz olur, bu kodla girmesi gerekir.)'))admCode(name,true);
-      return;
-    }
-    var c=admCopy(j.code);
-    alert((renew?'YENİ KOD ATANDI\n':'')+'Ad: '+j.name+'\nHesap kodu:\n'+j.code+'\n\n'+(c?'Kod panoya kopyalandı.':'Kopyalanamadı, kodu elle kopyala.'));
+    if(err||!j||!j.ok){alert('Şifre alınamadı. Sunucu dosyası (worker.js) güncellendi mi?');return}
+    var cur=j.pass||'';
+    var v=prompt('Ad: '+j.name+'\nŞifre: '+(cur||'(henüz yok)')+'\n\nDeğiştirmek için yeni şifreyi yaz (en az 4 karakter). Değiştirmeyeceksen Vazgeç de:',cur);
+    if(v===null||v===cur)return;
+    if(v.length<4){alert('Şifre en az 4 karakter olmalı.');return}
+    api('/admin',{action:'pass',name:name,set:v},function(e2,k,s2){
+      alert(k&&k.ok?'Şifre değişti: '+k.pass:'Değiştirilemedi.');
+    },false,{'x-admin-key':adminKey});
   },false,{'x-admin-key':adminKey});
 }
 function admGift(name){
@@ -1662,6 +1747,7 @@ function openMenu(){
   $('bCont').hidden=!(state==='paused'||hasG);
   $('bPlay').hidden=(hasG||mainPaused);
   $('menu').hidden=false;$('over').hidden=true;
+  checkPass();
 }
 function exitSunum(){sunum=false;$('sunBar').hidden=true;$('creator').hidden=true;setScale(1);state='menu';bodies=[];hideAll();$('toast').hidden=true;openMenu()}
 var tutGo=false;
@@ -1678,6 +1764,8 @@ $('tutOk').onclick=function(){
   $('tut').hidden=true;
   if(tutGo){tutGo=false;sunum=false;newGame('normal')}else backTo();
 };
+$('bAcs').onclick=function(){$('acsWho').textContent=me?('Hesap: '+me.n):'';$('set').hidden=true;$('acs').hidden=false};
+$('acsBack').onclick=function(){$('acs').hidden=true;$('set').hidden=false};
 $('bSet').onclick=function(){from='set';$('menu').hidden=true;$('set').hidden=false};
 $('setBack').onclick=function(){$('set').hidden=true;$('menu').hidden=false};
 $('bSrc').onclick=function(){$('set').hidden=true;$('src').hidden=false};
@@ -1784,33 +1872,51 @@ $('qNext').onclick=nextQ;
 $('bBoard').onclick=function(){admFromPanel=false;buildBoard();$('menu').hidden=true;$('board').hidden=false};
 $('boardBack').onclick=function(){$('board').hidden=true;if(adminKey&&admFromPanel){$('admPanel').hidden=false}else{$('menu').hidden=false}};
 $('nameOk').onclick=acceptName;
-$('codeToggle').onclick=function(){
-  var c=$('codeIn'),on=c.hidden;c.hidden=!on;$('nameErr').textContent='';
-  $('codeToggle').textContent=on?'Vazgeç, yeni ad seç':'Daha önce oynadım, hesap koduyla geri yükle';
-  if(on)try{c.focus()}catch(e){}
-};
+$('goLogin').onclick=function(){$('nameErr0').textContent='';nmShow(1)};
+$('goReg').onclick=function(){$('nameErr0').textContent='';nmShow(2)};
+$('nmBack').onclick=function(){nmShow(0)};
+$('pwIn').addEventListener('keydown',function(e){if(e.key==='Enter'){if(nmMode===2)$('pwIn2').focus();else acceptName()}});
+$('pwIn2').addEventListener('keydown',function(e){if(e.key==='Enter')acceptName()});
+$('npOk').onclick=savePass;
+$('npNo').onclick=function(){hidePass();$('acs').hidden=false};
+$('npIn1').addEventListener('keydown',function(e){if(e.key==='Enter')$('npIn2').focus()});
+$('npIn2').addEventListener('keydown',function(e){if(e.key==='Enter')savePass()});
+$('bPass').onclick=function(){if(!me)return;showPass('change')};
 function openAcct(f){
   if(!me){return}
-  from=f;$('acP').hidden=(f==='set');$('acC').hidden=(f!=='set');
-  var t=me.tk||'';$('acName').textContent='Ad: '+me.n;
-  $('acCode').textContent=t.replace(/(.{4})/g,'$1 ').trim().replace(/^((?:\S{4} ){4})/,'$1\n');
+  from=f;
   evalBadges(true);renderDetail($('myDet'),myDetail(),true);
-  $('acCopy').textContent='Kopyala';$('menu').hidden=true;$('set').hidden=true;$('acct').hidden=false;syncNow();
+  $('menu').hidden=true;$('set').hidden=true;$('acct').hidden=false;syncNow();
 }
 $('bAcct').onclick=function(){openAcct('menu')};
-$('bCode').onclick=function(){openAcct('set')};
 $('dClose').onclick=function(){$('det').hidden=true;openDetail.n=(openDetail.n||0)+1};
 $('acBack').onclick=function(){$('acct').hidden=true;backTo()};
-$('acCopy').onclick=function(){
-  var t=me&&me.tk||'',b=$('acCopy');
-  function ok(){b.textContent='Kopyalandı ✓'}
-  function fb(){try{var r=document.createRange();r.selectNodeContents($('acCode'));var sl=window.getSelection();sl.removeAllRanges();sl.addRange(r);document.execCommand('copy');ok()}catch(e){b.textContent='Kodu basılı tutup kopyala'}}
-  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb);return}}catch(e){}
-  fb();
-};
 $('bReset').onclick=function(){$('rstErr').textContent='';$('confirmScr').hidden=false};
 $('rstNo').onclick=function(){$('confirmScr').hidden=true};
 $('rstYes').onclick=function(){doReset(false)};
+var outBusy=false;
+$('rstOut').onclick=function(){
+  if(outBusy)return;
+  if(!me){doReset(true);return}
+  var bt=$('rstOut'),er=$('rstErr');er.textContent='';
+  if(runLive&&score>0){histSave(won?'b':'y',score);runLive=false}
+  saveBoard(true);snap();
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){
+    if(!confirm('İnternet yok. Şimdi çıkarsan son oyunun hesaba kaydedilemeyebilir. Yine de çıkılsın mı?'))return;
+    doReset(true);return;
+  }
+  outBusy=true;bt.disabled=true;bt.textContent='Kaydediliyor…';
+  var fin=false,m=me;
+  function go(){if(fin)return;fin=true;outBusy=false;bt.disabled=false;bt.textContent='Çıkış yap';doReset(true)}
+  var tmo=setTimeout(go,6000);
+  function step2(){
+    var pl=accPayload();
+    api('/save',{name:m.n,token:m.tk,game:pl.o},function(){clearTimeout(tmo);go()});
+  }
+  api('/stats',{name:m.n,token:m.tk,pl:0,pt:Math.floor(ST.pt),ml:ST.ml,bd:ST.bdg.slice(0,40)},function(){
+    if(m.s>sentS)api('/score',{name:m.n,token:m.tk,score:m.s},function(){step2()});else step2();
+  });
+};
 $('rstName').onclick=function(){
   var er=$('rstErr'),bt=$('rstName');er.textContent='';
   if(!me){doReset(true);return}
@@ -1838,6 +1944,19 @@ $('admOk').onclick=admLogin;
 $('admIn').addEventListener('keydown',function(e){if(e.key==='Enter')admLogin()});
 $('admOut').onclick=function(){adminKey=null;$('admPanel').hidden=true;$('menu').hidden=false};
 $('admList').onclick=function(){admFromPanel=true;$('admPanel').hidden=true;buildBoard();$('board').hidden=false};
+$('admPurge').onclick=function(){
+  if(!adminKey)return;
+  var H={'x-admin-key':adminKey},msg=$('admMsg');msg.textContent='';
+  api('/admin',{action:'purge',max:10000,dry:true},function(err,j,st){
+    if(st===401){adminKey=null;$('admPanel').hidden=true;$('menu').hidden=false;return}
+    if(err||!j||!j.ok){msg.textContent='Sayılamadı. Sunucu dosyası (worker.js) güncellendi mi?';return}
+    if(!j.count){msg.textContent='10.000 puanın altında hesap yok.';return}
+    if(!confirm(j.count+' hesap silinecek (puanı 10.000\'in altında). Toplam '+j.total+' hesaptan '+(j.total-j.count)+' kalacak.\n\nSilinsin mi?'))return;
+    api('/admin',{action:'purge',max:10000,dry:false},function(e2,k,s2){
+      msg.textContent=(k&&k.ok)?k.count+' hesap silindi. Kalan: '+k.total:'Silinemedi. Tekrar dene.';
+    },false,H);
+  },false,H);
+};
 $('admClear').onclick=function(){
   if(!adminKey||!confirm('TÜM tablo silinecek ve herkes yeni ad seçecek. Emin misin?')||!confirm('Bu işlem geri alınamaz. Gerçekten silinsin mi?'))return;
   api('/admin',{action:'clear'},function(err,j,st){
@@ -1891,12 +2010,12 @@ function loop(ts){
   if(!$('quiz').hidden&&bigQ>=0)renderBig('qCv',bigQ,bigQ===10||bigQ===11?.28:(bigQ>=12&&bigQ<=14?.44:.36));
   requestAnimationFrame(loop);
 }
-window.__gz={sPT:function(v){playT=v},eb:evalBadges,ftget:myFt,ftset:ftSet,sco:function(){return score},rel:function(){relief()},topTxt:topTxt,cb:function(n){comboFx(200,300,n,0)},gin:giftIn,gap:giftApply,cbl:function(){return cbl?cbl.txt:''},bans:function(){return bans.length},flt:function(){return floats.length},ban:function(t,c,q){banner2(t,c,q,2)},fxt:function(x,y,t,c,z){fxTxt(x,y,t,c,z,1.6)},ilock:function(){return infoLock},hist:function(){return histGet()},setlives:function(v){lives=v},qcur:function(){return qCur&&qCur.q},sqmax:function(v){if(v!==undefined)sqMax=v;return sqMax},sqth:function(v){SQTH=v},lives:function(){return lives},upd:update,relief:relief,sunn:function(){return sunum},nb:function(){return bodies.length},pk:function(){return pick()},setMax:function(v){maxL=v},bigL:function(){return bigL},bigQ:function(){return bigQ},dp:function(g,x,y,r,l,a,tm){drawPlanet(g,x,y,r,l,a,tm)},hit:function(l){return P[l].r*(P[l].h||1)},sync:function(){syncNow()},apiok:function(){return apiOK},sent:function(){return sentS},canc:function(){return canCount()},prof:function(){return JSON.stringify(me)},ls:function(){return lscore},radii:function(){return P.map(function(p){return p.r})},line:function(){return LINE},grav:function(v){G=v},pt:function(){return playT},over:function(){gameOver()},bpos:function(){return bodies.map(function(b){return [b.x,b.y]})},put:function(l,x,y,tc){var q=mk(x,y,l);if(tc){q.touched=true;q.age=1}bodies.push(q)},en:function(){return eduNext},qlvl:function(){return qCur&&qCur.q.l},name:function(){return sessName},ask:function(){askQ()},ST:function(){return JSON.stringify(ST)},SV:function(){return JSON.stringify(SV)},stSet:function(o){for(var k in o)ST[k]=o[k]},eb:function(){return evalBadges(true)},bdg:function(){return myBadges()},fl:fireLvl,detail:function(n,s){openDetail(n,s)},push:function(){pushStats(true)},rev:function(){startRevive()},dbg:function(){return JSON.stringify(bodies.map(function(b){return b.l}))},rvu:function(){return rvUsed},seen:function(){return seenD.slice()},markSeen:function(k){seenD.push(k)},edu:function(v){eduT=v},get qstate(){return state},get state(){return state},get score(){return score},set score(v){score=v},get n(){return bodies.length},set aim(v){aimX=v},drop:drop,newGame:newGame,get maxL(){return maxL}};
+window.__gz={menu:function(){openMenu()},sPT:function(v){playT=v},eb:evalBadges,ftget:myFt,ftset:ftSet,sco:function(){return score},rel:function(){relief()},topTxt:topTxt,cb:function(n){comboFx(200,300,n,0)},gin:giftIn,gap:giftApply,cbl:function(){return cbl?cbl.txt:''},bans:function(){return bans.length},flt:function(){return floats.length},ban:function(t,c,q){banner2(t,c,q,2)},fxt:function(x,y,t,c,z){fxTxt(x,y,t,c,z,1.6)},ilock:function(){return infoLock},hist:function(){return histGet()},setlives:function(v){lives=v},qcur:function(){return qCur&&qCur.q},sqmax:function(v){if(v!==undefined)sqMax=v;return sqMax},sqth:function(v){SQTH=v},lives:function(){return lives},upd:update,relief:relief,sunn:function(){return sunum},nb:function(){return bodies.length},pk:function(){return pick()},setMax:function(v){maxL=v},bigL:function(){return bigL},bigQ:function(){return bigQ},dp:function(g,x,y,r,l,a,tm){drawPlanet(g,x,y,r,l,a,tm)},hit:function(l){return P[l].r*(P[l].h||1)},sync:function(){syncNow()},apiok:function(){return apiOK},sent:function(){return sentS},canc:function(){return canCount()},prof:function(){return JSON.stringify(me)},ls:function(){return lscore},radii:function(){return P.map(function(p){return p.r})},line:function(){return LINE},grav:function(v){G=v},pt:function(){return playT},over:function(){gameOver()},bpos:function(){return bodies.map(function(b){return [b.x,b.y]})},put:function(l,x,y,tc){var q=mk(x,y,l);if(tc){q.touched=true;q.age=1}bodies.push(q)},en:function(){return eduNext},qlvl:function(){return qCur&&qCur.q.l},name:function(){return sessName},ask:function(){askQ()},ST:function(){return JSON.stringify(ST)},SV:function(){return JSON.stringify(SV)},stSet:function(o){for(var k in o)ST[k]=o[k]},eb:function(){return evalBadges(true)},bdg:function(){return myBadges()},fl:fireLvl,detail:function(n,s){openDetail(n,s)},push:function(){pushStats(true)},rev:function(){startRevive()},dbg:function(){return JSON.stringify(bodies.map(function(b){return b.l}))},rvu:function(){return rvUsed},seen:function(){return seenD.slice()},markSeen:function(k){seenD.push(k)},edu:function(v){eduT=v},get qstate(){return state},get state(){return state},get score(){return score},set score(v){score=v},get n(){return bodies.length},set aim(v){aimX=v},drop:drop,newGame:newGame,get maxL(){return maxL}};
 openMenu();initSession();syncNow();
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('./sw.js').catch(function(){});
 })();
 </script>
-<div id="ver" style="position:fixed;right:6px;bottom:3px;z-index:99;font:600 10px sans-serif;color:rgba(200,210,255,.75);pointer-events:none">v0.10</div>
+<div id="ver" style="position:fixed;right:6px;bottom:3px;z-index:99;font:600 10px sans-serif;color:rgba(200,210,255,.75);pointer-events:none">v0.11</div>
 </body>
 </html>
