@@ -252,6 +252,7 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
 <div id="hview" class="screen" hidden>
   <div class="sub" id="hvTitle"></div>
   <canvas id="hCv" width="400" height="720"></canvas>
+  <button class="btn" id="hvRestore" hidden>Bu oyuna geri dön (yönetici)</button>
   <button class="btn pri" id="hvClose">Kapat</button>
 </div>
 <div id="cards" class="screen" hidden>
@@ -1818,10 +1819,27 @@ function drawHView(){
 function openHView(e){
   hvE=e;var d=new Date(e.t);
   $('hvTitle').textContent=e.s+' puan · '+fmtT(e.d)+' · '+(e.r==='b'?'Başardın':e.r==='e'?'Elendin':'Yarım bırakıldı')+' — son görünüm';
+  $('hvRestore').hidden=!adminKey;
   $('hview').hidden=false;if(!hvRaf)hvRaf=requestAnimationFrame(drawHView);
 }
 $('bHist').onclick=function(){buildHist();$('menu').hidden=true;$('hist').hidden=false};
 $('hBack').onclick=function(){$('hist').hidden=true;$('menu').hidden=false};
+$('hvRestore').onclick=function(){
+  var e=hvE;if(!adminKey||!e||!Array.isArray(e.b))return;
+  if(!confirm('Bu oyuna ('+e.s+' puan) geri dönülsün mü? Şu an oynadığın oyun silinir. 2 canla, üst çizgideki gezegenler temizlenerek devam edersin.'))return;
+  var k=e.k||1,bs=[];
+  e.b.forEach(function(q){
+    if(!Array.isArray(q)||!(q[2]>=0&&q[2]<NL))return;
+    var r=P[q[2]].r0*k;
+    if(q[1]-r<LINE+30)return;
+    bs.push({x:q[0],y:q[1],vx:0,vy:0,l:q[2],a:0,t:1});
+  });
+  var g={v:2,pt:e.d||0,ls:e.s,s:e.s,mo:'normal',ml:e.m,lv:2,rv:1,w:0,b:bs};
+  if(!loadGame(g)){alert('Geri dönülemedi.');return}
+  state='paused';$('hview').hidden=true;hvE=null;
+  if(me){saveBoard(true);lastSyncAt=0;syncNow(true)}
+  openMenu();
+};
 $('hvClose').onclick=function(){$('hview').hidden=true;hvE=null};
 $('hClear').onclick=function(){var b=$('hClear');if(b.dataset.s==='1'){lsSet(HK,'[]');b.dataset.s='';buildHist();return}b.dataset.s='1';b.textContent='Emin misin? Tekrar dokun';setTimeout(function(){b.dataset.s='';if(b.textContent!=='Geçmişi Temizle')b.textContent='Geçmişi Temizle'},3000)};
 $('bCards').onclick=function(){buildList();$('menu').hidden=true;$('cards').hidden=false};
