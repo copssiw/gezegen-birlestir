@@ -252,6 +252,7 @@ canvas.fire{display:inline-block;vertical-align:middle;flex:none}
 <div id="hview" class="screen" hidden>
   <div class="sub" id="hvTitle"></div>
   <canvas id="hCv" width="400" height="720"></canvas>
+  <button class="btn" id="hvDel" hidden>Seçilenleri sil</button>
   <button class="btn" id="hvRestore" hidden>Bu oyuna geri dön (yönetici)</button>
   <button class="btn pri" id="hvClose">Kapat</button>
 </div>
@@ -954,10 +955,10 @@ function squeeze(dt){
 function relief(){
   var tot=0,i,b;
   if(!sunum){
-    lives--;danger=-3;var lim=lives>=2?5:7;
+    lives--;danger=-3;var lim=lives>=2?5:(lives===1?9:7);
     for(i=0;i<bodies.length;i++){b=bodies[i];if(!b.dead&&b.l<=lim){b.dead=true;tot+=15+10*b.l;pBurst(b)}}
     bodies=bodies.filter(function(q){return !q.dead});
-    banner2('1 CAN GİTTİ!','#ff6b6b',(lives>0?lives+' can kaldı · ':'')+(lim===5?'Dünya ve öncesi patladı':'Uranüs ve öncesi patladı'),2.2);shk=1;flashC='255,60,60';flashT=.45;
+    banner2('1 CAN GİTTİ!','#ff6b6b',(lives>0?lives+' can kaldı · ':'')+(lim===5?'Dünya ve öncesi patladı':(lim===9?'Jüpiter ve öncesi patladı':'Uranüs ve öncesi patladı')),2.2);shk=1;flashC='255,60,60';flashT=.45;
     if(tot)addScore(tot);
     if(lives<=0){lives=0;gameOver();return}
     sfxBoom();sfxLife();return;
@@ -1280,7 +1281,9 @@ function syncNow(urgent){
 }
 /* Başka cihazda oynanan ilerlemeyi bu cihaza al */
 function pullGame(j){
-  if(!me||state==='play'||state==='quiz'||state==='info'||rvAct||sunum||gBusy)return;
+  var fr=!!j.force;
+  if(!me||sunum)return;
+  if(!fr&&(state==='play'||state==='quiz'||state==='info'||rvAct||gBusy))return;
   var g=j.game;if(!g||typeof g!=='object'||!Array.isArray(g.b)||g.v!==2)return;
   var mv=!$('menu').hidden;me.gt=j.gt;stReset();var hb=false;
   if(g.b.length){me.g=g;if(loadGame(me.g)){state='paused';hb=true}else me.g=null}
@@ -1288,7 +1291,7 @@ function pullGame(j){
   applyAcc(g,hb);if(me.g)delete me.g.x;
   try{sentG=accPayload().js}catch(e){sentG=''}
   saveBoard(true);
-  if(mv)openMenu();
+  if(fr){rvAct=false;state=g.b.length?'paused':'menu';$('over').hidden=true;openMenu()}else if(mv)openMenu();
 }
 /* Oyun kaydını sunucuya yedekle (hesap koduyla girince kalınan yerden devam için) */
 var MAXC=54000;
@@ -1528,7 +1531,7 @@ function initSession(){
   }
   showName();
 }
-function rowEl(rank,name,score,isMe,sub,onDel,onCode,streak,onDet,onGift,ft){
+function rowEl(rank,name,score,isMe,sub,onDel,onCode,streak,onDet,onGift,ft,onBox){
   var row=document.createElement('div');row.className='row'+(isMe?' me':'');
   var rk=document.createElement('b');rk.textContent=rank?rank+'.':'';rk.style.width='34px';
   var mid=document.createElement('div');mid.style.flex='1';
@@ -1543,6 +1546,7 @@ function rowEl(rank,name,score,isMe,sub,onDel,onCode,streak,onDet,onGift,ft){
   if(adm){row.style.flexWrap='wrap';mid.style.minWidth='90px';host=document.createElement('div');host.style.cssText='width:100%;display:flex;justify-content:flex-end;gap:6px';row.appendChild(host)}
   if(onDet){var tb=document.createElement('button');tb.className='dbtn';tb.textContent='Detaylar';tb.onclick=onDet;if(adm)tb.style.marginLeft='0';host.appendChild(tb)}
   if(onCode){var cb=document.createElement('button');cb.className='del';cb.style.background='#2a6df4';cb.style.marginRight='0';if(adm)cb.style.marginLeft='0';cb.textContent='Şifre';cb.onclick=onCode;host.appendChild(cb)}
+  if(onBox){var xb=document.createElement('button');xb.className='del';xb.style.background='#2d6fd6';xb.style.marginRight='0';if(adm)xb.style.marginLeft='0';xb.textContent='Kutu';xb.onclick=onBox;host.appendChild(xb)}
   if(onGift){var gb=document.createElement('button');gb.className='del';gb.style.background='#1f9d55';gb.style.marginRight='0';if(adm)gb.style.marginLeft='0';gb.textContent='Hediye';gb.onclick=onGift;host.appendChild(gb)}
   if(onDel){var db=document.createElement('button');db.className='del';if(adm)db.style.marginLeft='0';db.textContent='Sil';db.onclick=onDel;host.appendChild(db)}
   return row;
@@ -1564,7 +1568,7 @@ function buildBoard(){
     if(arr)arr.slice(0,adminKey?300:50).forEach(function(e,i){
       if(!e||typeof e.name!=='string')return;
       var isMe=nk(e.name)===mk;if(isMe)found=true;
-      list.appendChild(rowEl(i+1,e.name,e.score|0,isMe,isMe&&act?'şu an: '+score:'',adminKey?function(){admDelete(e.name)}:null,adminKey?function(){admPass(e.name)}:null,e.streak|0,function(){openDetail(e.name,isMe)},adminKey?function(){admGift(e.name)}:null,typeof e.ft==='string'?e.ft:''));
+      list.appendChild(rowEl(i+1,e.name,e.score|0,isMe,isMe&&act?'şu an: '+score:'',adminKey?function(){admDelete(e.name)}:null,adminKey?function(){admPass(e.name)}:null,e.streak|0,function(){openDetail(e.name,isMe)},adminKey?function(){admGift(e.name)}:null,typeof e.ft==='string'?e.ft:'',adminKey?function(){admBox(e.name)}:null));
     });
     if(me&&!found){
       var sep=document.createElement('div');sep.className='tiny';sep.style.maxWidth='none';sep.textContent=myRank>0?'Senin sıran: '+myRank:'';
@@ -1813,17 +1817,46 @@ function drawHView(){
   g.fillStyle='#0b1030';g.fillRect(0,0,400,720);
   g.strokeStyle='rgba(120,140,220,.9)';g.lineWidth=6;g.beginPath();g.moveTo(L,LINE-40);g.lineTo(L,FLOOR);g.lineTo(R,FLOOR);g.lineTo(R,LINE-40);g.stroke();
   g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.setLineDash([10,8]);g.beginPath();g.moveTo(L,LINE);g.lineTo(R,LINE);g.stroke();g.setLineDash([]);
-  for(i=0;i<e.b.length;i++){var q=e.b[i],r0=P[q[2]].r0*(e.k||1);drawPlanet(g,q[0],q[1],r0,q[2],i*1.7,tm)}
+  for(i=0;i<e.b.length;i++){var q=e.b[i],r0=P[q[2]].r0*(e.k||1);drawPlanet(g,q[0],q[1],r0,q[2],i*1.7,tm);if(e.sel&&e.sel[i]){g.strokeStyle='#ff3b3b';g.lineWidth=4;g.beginPath();g.arc(q[0],q[1],r0+3,0,TAU);g.stroke();g.beginPath();g.moveTo(q[0]-r0*.5,q[1]-r0*.5);g.lineTo(q[0]+r0*.5,q[1]+r0*.5);g.moveTo(q[0]+r0*.5,q[1]-r0*.5);g.lineTo(q[0]-r0*.5,q[1]+r0*.5);g.stroke()}}
   hvRaf=requestAnimationFrame(drawHView);
 }
 function openHView(e){
   hvE=e;var d=new Date(e.t);
-  $('hvTitle').textContent=e.s+' puan · '+fmtT(e.d)+' · '+(e.r==='b'?'Başardın':e.r==='e'?'Elendin':'Yarım bırakıldı')+' — son görünüm';
-  $('hvRestore').hidden=!adminKey;
+  if(e.adm)$('hvTitle').textContent=e.adm+' · '+e.s+' puan · kutu (silmek için gezegene dokun)';else $('hvTitle').textContent=e.s+' puan · '+fmtT(e.d)+' · '+(e.r==='b'?'Başardın':e.r==='e'?'Elendin':'Yarım bırakıldı')+' — son görünüm';
+  $('hvRestore').hidden=!adminKey||!!e.adm;$('hvDel').hidden=!e.adm;
   $('hview').hidden=false;if(!hvRaf)hvRaf=requestAnimationFrame(drawHView);
 }
 $('bHist').onclick=function(){buildHist();$('menu').hidden=true;$('hist').hidden=false};
 $('hBack').onclick=function(){$('hist').hidden=true;$('menu').hidden=false};
+function admBox(name){
+  if(!adminKey)return;
+  api('/admin',{action:'board',name:name},function(err,j,st){
+    if(st===401){adminKey=null;$('board').hidden=true;$('menu').hidden=false;return}
+    if(err||!j||!j.ok){alert('Kutu alınamadı. Sunucu dosyası (worker.js) güncellendi mi?');return}
+    if(!j.game||!j.game.b.length){alert('Bu oyuncunun kayıtlı kutusu boş.');return}
+    var g=j.game,bs=[];
+    g.b.forEach(function(o){bs.push([+o.x||0,+o.y||0,(o.l>=0&&o.l<NL)?o.l|0:0])});
+    openHView({t:Date.now(),d:g.pt|0,s:g.s|0,m:g.ml|0,r:'y',k:((+g.ml||0)>=10?SHR:1),b:bs,adm:j.name,sel:{}});
+  },false,{'x-admin-key':adminKey});
+}
+$('hCv').addEventListener('pointerdown',function(ev){
+  var e=hvE;if(!e||!e.adm)return;
+  var rc=this.getBoundingClientRect(),x=(ev.clientX-rc.left)*400/rc.width,y=(ev.clientY-rc.top)*720/rc.height,bi=-1,bd=1e9,i;
+  for(i=0;i<e.b.length;i++){var q=e.b[i],r=P[q[2]].r0*(e.k||1),d=Math.hypot(x-q[0],y-q[1]);if(d<=r+4&&d-r<bd){bd=d-r;bi=i}}
+  if(bi>=0){if(e.sel[bi])delete e.sel[bi];else e.sel[bi]=1}
+});
+$('hvDel').onclick=function(){
+  var e=hvE;if(!adminKey||!e||!e.adm)return;
+  var rm=Object.keys(e.sel).map(Number);
+  if(!rm.length){alert('Önce silinecek gezegenlere dokun.');return}
+  if(!confirm(e.adm+' için '+rm.length+' gezegen silinsin mi? Oyuncu oynuyorsa menüye atılır, Devam ile kutusu düzelmiş halde devam eder.'))return;
+  api('/admin',{action:'rescue',name:e.adm,rm:rm},function(err,j,st){
+    if(st===401){adminKey=null;$('board').hidden=true;$('menu').hidden=false;return}
+    if(err||!j||!j.ok){alert('Silinemedi ('+(j&&j.err||err||st)+').');return}
+    alert(j.removed+' gezegen silindi, kutuda '+j.left+' kaldı. Oyuncuya en geç ~10 sn içinde ulaşır.');
+    $('hview').hidden=true;hvE=null;
+  },false,{'x-admin-key':adminKey});
+};
 $('hvRestore').onclick=function(){
   var e=hvE;if(!adminKey||!e||!Array.isArray(e.b))return;
   if(!confirm('Bu oyuna ('+e.s+' puan) geri dönülsün mü? Şu an oynadığın oyun silinir. 2 canla, üst çizgideki gezegenler temizlenerek devam edersin.'))return;
